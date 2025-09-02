@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3 LED Switch Control</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .leds-container {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .led-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 150px;
+        }
+
+        .led-label {
+            color: white;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .led {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin: 10px 0;
+            transition: all 0.3s ease;
+            border: 3px solid #333;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .led.off {
+            background: #333;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* LED แดง */
+        .led.red.on {
+            background: #ff4444;
+            box-shadow: 
+                0 0 20px #ff4444,
+                0 0 40px #ff4444,
+                0 0 60px #ff4444,
+                inset 0 0 20px rgba(255, 255, 255, 0.2);
+            animation: pulseRed 2s infinite;
+        }
+
+        @keyframes pulseRed {
+            0% { box-shadow: 0 0 20px #ff4444, 0 0 40px #ff4444, 0 0 60px #ff4444, inset 0 0 20px rgba(255, 255, 255, 0.2); }
+            50% { box-shadow: 0 0 30px #ff4444, 0 0 60px #ff4444, 0 0 90px #ff4444, inset 0 0 20px rgba(255, 255, 255, 0.2); }
+            100% { box-shadow: 0 0 20px #ff4444, 0 0 40px #ff4444, 0 0 60px #ff4444, inset 0 0 20px rgba(255, 255, 255, 0.2); }
+        }
+
+        /* LED เขียว */
+        .led.green.on {
+            background: #44ff44;
+            box-shadow: 
+                0 0 20px #44ff44,
+                0 0 40px #44ff44,
+                0 0 60px #44ff44,
+                inset 0 0 20px rgba(255, 255, 255, 0.2);
+            animation: pulseGreen 2s infinite;
+        }
+
+        @keyframes pulseGreen {
+            0% { box-shadow: 0 0 20px #44ff44, 0 0 40px #44ff44, 0 0 60px #44ff44, inset 0 0 20px rgba(255, 255, 255, 0.2); }
+            50% { box-shadow: 0 0 30px #44ff44, 0 0 60px #44ff44, 0 0 90px #44ff44, inset 0 0 20px rgba(255, 255, 255, 0.2); }
+            100% { box-shadow: 0 0 20px #44ff44, 0 0 40px #44ff44, 0 0 60px #44ff44, inset 0 0 20px rgba(255, 255, 255, 0.2); }
+        }
+
+        /* LED น้ำเงิน */
+        .led.blue.on {
+            background: #4444ff;
+            box-shadow: 
+                0 0 20px #4444ff,
+                0 0 40px #4444ff,
+                0 0 60px #4444ff,
+                inset 0 0 20px rgba(255, 255, 255, 0.2);
+            animation: pulseBlue 2s infinite;
+        }
+
+        @keyframes pulseBlue {
+            0% { box-shadow: 0 0 20px #4444ff, 0 0 40px #4444ff, 0 0 60px #4444ff, inset 0 0 20px rgba(255, 255, 255, 0.2); }
+            50% { box-shadow: 0 0 30px #4444ff, 0 0 60px #4444ff, 0 0 90px #4444ff, inset 0 0 20px rgba(255, 255, 255, 0.2); }
+            100% { box-shadow: 0 0 20px #4444ff, 0 0 40px #4444ff, 0 0 60px #4444ff, inset 0 0 20px rgba(255, 255, 255, 0.2); }
+        }
+
+        .status {
+            color: white;
+            font-size: 0.9em;
+            margin: 10px 0;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            min-height: 20px;
+        }
+
+        .status.on {
+            color: #4CAF50;
+        }
+
+        .status.off {
+            color: #ff6b6b;
+        }
+
+        .switch-container {
+            margin: 15px 0;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 30px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 24px;
+            width: 24px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        input:checked + .slider {
+            background-color: #4CAF50;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn.red { background: linear-gradient(45deg, #ff6b6b, #ee5a24); }
+        .btn.green { background: linear-gradient(45deg, #51cf66, #40bf62); }
+        .btn.blue { background: linear-gradient(45deg, #4dabf7, #339af0); }
+        .btn.all { background: linear-gradient(45deg, #667eea, #764ba2); }
+
+        .info {
+            margin-top: 30px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .master-controls {
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .master-title {
+            color: white;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .leds-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔆 3 LED Control System</h1>
+        
+        <div class="leds-container">
+            <!-- LED แดง -->
+            <div class="led-group">
+                <div class="led-label">LED แดง</div>
+                <div class="led red off" id="led1"></div>
+                <div class="status off" id="status1">ปิด</div>
+                <div class="switch-container">
+                    <label class="switch">
+                        <input type="checkbox" id="switch1">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- LED เขียว -->
+            <div class="led-group">
+                <div class="led-label">LED เขียว</div>
+                <div class="led green off" id="led2"></div>
+                <div class="status off" id="status2">ปิด</div>
+                <div class="switch-container">
+                    <label class="switch">
+                        <input type="checkbox" id="switch2">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- LED น้ำเงิน -->
+            <div class="led-group">
+                <div class="led-label">LED น้ำเงิน</div>
+                <div class="led blue off" id="led3"></div>
+                <div class="status off" id="status3">ปิด</div>
+                <div class="switch-container">
+                    <label class="switch">
+                        <input type="checkbox" id="switch3">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="master-controls">
+            <div class="master-title">🎛️ ควบคุมหลัก</div>
+            <div class="controls">
+                <button class="btn all" onclick="turnOnAll()">เปิดทั้งหมด</button>
+                <button class="btn all" onclick="turnOffAll()">ปิดทั้งหมด</button>
+                <button class="btn all" onclick="blinkAll()">กระพริบทั้งหมด</button>
+                <button class="btn all" onclick="sequenceMode()">โหมดลำดับ</button>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn red" onclick="toggleLED(1)">สลับ LED แดง</button>
+            <button class="btn green" onclick="toggleLED(2)">สลับ LED เขียว</button>
+            <button class="btn blue" onclick="toggleLED(3)">สลับ LED น้ำเงิน</button>
+        </div>
+
+        <div class="connection-info">
+            <div style="background: rgba(255, 255, 255, 0.05); padding: 15px; border-radius: 10px; margin: 20px 0;">
+                <div style="color: white; font-weight: bold; margin-bottom: 10px;">🌐 การเชื่อมต่อ ESP32</div>
+                <div style="color: rgba(255, 255, 255, 0.8); font-size: 12px;">
+                    IP: <span id="esp32-ip">กำลังเชื่อมต่อ...</span>
+                </div>
+                <button class="btn" onclick="checkConnection()" style="margin-top: 10px; font-size: 12px; padding: 8px 16px;">ตรวจสอบการเชื่อมต่อ</button>
+                <button class="btn" onclick="getStatusFromESP32()" style="margin-top: 10px; font-size: 12px; padding: 8px 16px;">ดึงสถานะล่าสุด</button>
+            </div>
+        </div>
+
+        <div class="info">
+            <p>💡 ควบคุม LED แต่ละดวงด้วยสวิตช์หรือปุ่ม</p>
+            <p>🌐 เชื่อมต่อกับ ESP32 ผ่าน WiFi</p>
+            <p>🔧 เหมาะสำหรับโปรเจกต์ IoT</p>
+        </div>
+    </div>
+
+    <script>
+        // ตัวแปรสำหรับเก็บสถานะ LED ทั้ง 3 ดวง
+        let ledStates = [false, false, false];
+        let blinkInterval = null;
+        let sequenceInterval = null;
+
+        // อ้างอิงถึงองค์ประกอบ HTML
+        const leds = [
+            document.getElementById('led1'),
+            document.getElementById('led2'),
+            document.getElementById('led3')
+        ];
+        
+        const statuses = [
+            document.getElementById('status1'),
+            document.getElementById('status2'),
+            document.getElementById('status3')
+        ];
+        
+        const switches = [
+            document.getElementById('switch1'),
+            document.getElementById('switch2'),
+            document.getElementById('switch3')
+        ];
+
+        const ledColors = ['red', 'green', 'blue'];
+        const ledNames = ['แดง', 'เขียว', 'น้ำเงิน'];
+
+        // ฟังก์ชันอัพเดทสถานะ LED
+        function updateLEDStatus(ledNumber) {
+            const index = ledNumber - 1;
+            const isOn = ledStates[index];
+            
+            if (isOn) {
+                leds[index].className = `led ${ledColors[index]} on`;
+                statuses[index].textContent = 'เปิด';
+                statuses[index].className = 'status on';
+                switches[index].checked = true;
+            } else {
+                leds[index].className = `led ${ledColors[index]} off`;
+                statuses[index].textContent = 'ปิด';
+                statuses[index].className = 'status off';
+                switches[index].checked = false;
+            }
+            
+            console.log(`LED ${ledNames[index]} Status: ${isOn ? 'ON' : 'OFF'}`);
+        }
+
+        // ฟังก์ชันเปิด LED
+        function turnOnLED(ledNumber) {
+            ledStates[ledNumber - 1] = true;
+            updateLEDStatus(ledNumber);
+            sendCommand(`LED${ledNumber}`, 'ON');
+        }
+
+        // ฟังก์ชันปิด LED
+        function turnOffLED(ledNumber) {
+            ledStates[ledNumber - 1] = false;
+            updateLEDStatus(ledNumber);
+            sendCommand(`LED${ledNumber}`, 'OFF');
+        }
+
+        // ฟังก์ชันสลับสถานะ LED
+        function toggleLED(ledNumber) {
+            ledStates[ledNumber - 1] = !ledStates[ledNumber - 1];
+            updateLEDStatus(ledNumber);
+            sendCommand(`LED${ledNumber}`, ledStates[ledNumber - 1] ? 'ON' : 'OFF');
+        }
+
+        // ฟังก์ชันเปิดทั้งหมด
+        function turnOnAll() {
+            stopAllEffects();
+            for (let i = 1; i <= 3; i++) {
+                turnOnLED(i);
+            }
+        }
+
+        // ฟังก์ชันปิดทั้งหมด
+        function turnOffAll() {
+            stopAllEffects();
+            for (let i = 1; i <= 3; i++) {
+                turnOffLED(i);
+            }
+        }
+
+        // ฟังก์ชันกระพริบทั้งหมด
+        function blinkAll() {
+            stopAllEffects();
+            let isOn = false;
+            
+            blinkInterval = setInterval(() => {
+                isOn = !isOn;
+                for (let i = 0; i < 3; i++) {
+                    ledStates[i] = isOn;
+                    updateLEDStatus(i + 1);
+                }
+                sendCommand('ALL', isOn ? 'ON' : 'OFF');
+            }, 500);
+        }
+
+        // ฟังก์ชันโหมดลำดับ
+        function sequenceMode() {
+            stopAllEffects();
+            turnOffAll();
+            let currentLED = 0;
+            
+            sequenceInterval = setInterval(() => {
+                // ปิด LED ปัจจุบัน
+                if (ledStates[currentLED]) {
+                    turnOffLED(currentLED + 1);
+                }
+                
+                // ไปยัง LED ถัดไป
+                currentLED = (currentLED + 1) % 3;
+                
+                // เปิด LED ใหม่
+                turnOnLED(currentLED + 1);
+            }, 800);
+        }
+
+        // ฟังก์ชันหยุดเอฟเฟกต์ทั้งหมด
+        function stopAllEffects() {
+            if (blinkInterval) {
+                clearInterval(blinkInterval);
+                blinkInterval = null;
+            }
+            if (sequenceInterval) {
+                clearInterval(sequenceInterval);
+                sequenceInterval = null;
+            }
+        }
+
+        // IP Address ของ ESP32 (ได้จาก Serial Monitor แล้ว)
+        const ESP32_IP = "192.168.1.128"; // IP ที่ได้จาก ESP32
+
+        // ฟังก์ชันส่งคำสั่งไปยัง ESP32
+        async function sendCommand(device, command) {
+            try {
+                let url;
+                let body;
+                
+                if (device === 'ALL') {
+                    url = `http://${ESP32_IP}/led/all`;
+                    body = { command: command.toLowerCase() };
+                } else {
+                    const ledNumber = device.replace('LED', '');
+                    url = `http://${ESP32_IP}/led/${ledNumber}`;
+                    body = { command: command.toLowerCase() };
+                }
+                
+                console.log(`Sending to ${url}:`, body);
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(body)
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('ESP32 Response:', data);
+                    showMessage(`✅ ${data.message}`, 'success');
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+            } catch (error) {
+                console.error('Connection Error:', error);
+                showMessage(`❌ ไม่สามารถเชื่อมต่อ ESP32 ได้`, 'error');
+            }
+        }
+
+        // ฟังก์ชันดึงสถานะจาก ESP32
+        async function getStatusFromESP32() {
+            try {
+                const response = await fetch(`http://${ESP32_IP}/status`);
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // อัพเดทสถานะ LED ตามข้อมูลจาก ESP32
+                    data.leds.forEach((led, index) => {
+                        ledStates[index] = led.state;
+                        updateLEDStatus(index + 1);
+                    });
+                    
+                    showMessage('🔄 อัพเดทสถานะจาก ESP32', 'info');
+                }
+            } catch (error) {
+                console.error('Cannot get status from ESP32:', error);
+            }
+        }
+
+        // ฟังก์ชันแสดงข้อความ
+        function showMessage(message, type) {
+            // ลบข้อความเก่า
+            const oldMessage = document.querySelector('.message');
+            if (oldMessage) {
+                oldMessage.remove();
+            }
+            
+            // สร้างข้อความใหม่
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = message;
+            messageDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 10px;
+                color: white;
+                font-weight: bold;
+                z-index: 1000;
+                opacity: 0;
+                transition: all 0.3s ease;
+                max-width: 300px;
+                word-wrap: break-word;
+            `;
+            
+            // สีตามประเภทข้อความ
+            if (type === 'success') {
+                messageDiv.style.background = 'linear-gradient(45deg, #51cf66, #40bf62)';
+            } else if (type === 'error') {
+                messageDiv.style.background = 'linear-gradient(45deg, #ff6b6b, #ee5a24)';
+            } else {
+                messageDiv.style.background = 'linear-gradient(45deg, #4dabf7, #339af0)';
+            }
+            
+            document.body.appendChild(messageDiv);
+            
+            // แสดงข้อความ
+            setTimeout(() => {
+                messageDiv.style.opacity = '1';
+            }, 100);
+            
+            // ซ่อนข้อความหลัง 3 วินาที
+            setTimeout(() => {
+                messageDiv.style.opacity = '0';
+                setTimeout(() => {
+                    if (messageDiv.parentNode) {
+                        messageDiv.parentNode.removeChild(messageDiv);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Event listeners สำหรับสวิตช์
+        switches.forEach((switchElement, index) => {
+            switchElement.addEventListener('change', () => {
+                stopAllEffects();
+                toggleLED(index + 1);
+            });
+        });
+
+        // Event listener สำหรับคีย์บอร์ด
+        document.addEventListener('keydown', function(event) {
+            switch(event.code) {
+                case 'Digit1':
+                    event.preventDefault();
+                    stopAllEffects();
+                    toggleLED(1);
+                    break;
+                case 'Digit2':
+                    event.preventDefault();
+                    stopAllEffects();
+                    toggleLED(2);
+                    break;
+                case 'Digit3':
+                    event.preventDefault();
+                    stopAllEffects();
+                    toggleLED(3);
+                    break;
+                case 'Space':
+                    event.preventDefault();
+                    turnOnAll();
+                    break;
+                case 'Escape':
+                    event.preventDefault();
+                    stopAllEffects();
+                    turnOffAll();
+                    break;
+            }
+        });
+
+        // ฟังก์ชันตรวจสอบการเชื่อมต่อ
+        async function checkConnection() {
+            try {
+                const response = await fetch(`http://${ESP32_IP}/status`, {
+                    method: 'GET',
+                    timeout: 5000
+                });
+                
+                if (response.ok) {
+                    showMessage('✅ เชื่อมต่อ ESP32 สำเร็จ!', 'success');
+                    document.getElementById('esp32-ip').textContent = ESP32_IP;
+                    return true;
+                } else {
+                    throw new Error('Connection failed');
+                }
+            } catch (error) {
+                showMessage('❌ ไม่สามารถเชื่อมต่อ ESP32 ได้', 'error');
+                document.getElementById('esp32-ip').textContent = 'ไม่เชื่อมต่อ';
+                return false;
+            }
+        }
+
+        // เริ่มต้นสถานะ
+        for (let i = 1; i <= 3; i++) {
+            updateLEDStatus(i);
+        }
+
+        // ตรวจสอบการเชื่อมต่อเมื่อเริ่มต้น
+        setTimeout(checkConnection, 1000);
+
+        // จำลองการรับสถานะจากอุปกรณ์
+        setInterval(function() {
+            console.log('Checking all LED statuses...');
+            // ในการใช้งานจริง สามารถดึงสถานะจากเซิร์ฟเวอร์
+        }, 10000);
+    </script>
+</body>
+</html>
